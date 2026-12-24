@@ -143,6 +143,7 @@ if ($Restore) {
         @{ Path = (Join-Path $paths.HomePath '.agents/skills/ui-writing'); Key = 'ui_writing_digest' }
         @{ Path = (Join-Path $paths.HomePath '.agents/skills/documentation'); Key = 'documentation_digest' }
         @{ Path = (Join-Path $paths.HomePath '.agents/skills/decision-recording'); Key = 'decision_recording_digest' }
+        @{ Path = (Join-Path $paths.HomePath '.agents/skills/orchestrator'); Key = 'orchestrator_digest' }
     )) {
         $digest = $state.PSObject.Properties[$skill.Key]
         if (-not $digest -or -not [System.IO.Directory]::Exists($skill.Path)) { continue }

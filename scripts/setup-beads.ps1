@@ -207,7 +207,7 @@ $sourceRulesPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'rules\AGENTS.md
 $managedSkills = foreach ($name in @(
     'project-bootstrap', 'japanese-technical-writing', 'technical-blog-writing',
     'software-test', 'project-planning', 'github-issues',
-    'project-terminology', 'ui-writing', 'documentation', 'decision-recording'
+    'project-terminology', 'ui-writing', 'documentation', 'decision-recording', 'orchestrator'
 )) {
     [pscustomobject]@{
         Name = $name
@@ -226,6 +226,9 @@ if (-not [System.IO.File]::Exists($sourceNudgePath)) {
 }
 
 [System.IO.Directory]::CreateDirectory($paths.CodexHome) | Out-Null
+$statusScript = Join-Path $PSScriptRoot 'hook-status.py'
+$beforeHooks = & $PythonCommand $statusScript $paths.HooksPath
+if ($LASTEXITCODE -ne 0) { throw 'フック設定を読み取れません。' }
 $previousState = $null
 if ([System.IO.File]::Exists($paths.StatePath)) {
     $previousState = [System.IO.File]::ReadAllText($paths.StatePath) | ConvertFrom-Json
@@ -335,7 +338,7 @@ try {
 
     Invoke-IsolatedBd -Arguments @('metrics', 'off')
     $officialSetupStarted = $true
-    Invoke-IsolatedBd -Arguments @('setup', 'codex', '--global')
+    Invoke-IsolatedBd -Arguments @('setup', 'codex', '--global') | Where-Object { $_ -ne 'Restart Codex if it is already running.' }
 
     [System.IO.Directory]::CreateDirectory($paths.RuntimeRoot) | Out-Null
     [System.IO.File]::WriteAllBytes($paths.NudgeScriptPath, [System.IO.File]::ReadAllBytes($sourceNudgePath))
@@ -410,4 +413,5 @@ Write-Host '共通ルール、標準スキル、Auto-review、BeadsのCodex統�
 Write-Host "bd: $($versions.bd)"
 Write-Host "jq: $($versions.jq)"
 Write-Host "codex: $($versions.codex)"
-Write-Host 'Codexで/hooksを開き、追加されたフックを確認して信頼してください。'
+& $PythonCommand $statusScript $paths.HooksPath --before $beforeHooks --codex $CodexCommand --home $paths.HomePath
+if ($LASTEXITCODE -ne 0) { Write-Warning '信頼状態を取得できません。Codexの/hooksで確認してください。' }

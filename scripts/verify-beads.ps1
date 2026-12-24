@@ -62,6 +62,7 @@ function Get-UserSnapshot {
         ui_writing_skill = Get-DirectoryHashOrState -Path (Join-Path $actualHome '.agents\skills\ui-writing')
         documentation_skill = Get-DirectoryHashOrState -Path (Join-Path $actualHome '.agents\skills\documentation')
         decision_recording_skill = Get-DirectoryHashOrState -Path (Join-Path $actualHome '.agents\skills\decision-recording')
+        orchestrator_skill = Get-DirectoryHashOrState -Path (Join-Path $actualHome '.agents\skills\orchestrator')
         metrics = Get-FileHashOrState -Path (Join-Path $actualHome '.config\bd\config.yaml')
     }
 }
@@ -113,6 +114,7 @@ function Get-ManagedSnapshot {
         ui_writing_skill = Get-DirectoryHashOrState -Path (Join-Path $Environment.Home '.agents\skills\ui-writing')
         documentation_skill = Get-DirectoryHashOrState -Path (Join-Path $Environment.Home '.agents\skills\documentation')
         decision_recording_skill = Get-DirectoryHashOrState -Path (Join-Path $Environment.Home '.agents\skills\decision-recording')
+        orchestrator_skill = Get-DirectoryHashOrState -Path (Join-Path $Environment.Home '.agents\skills\orchestrator')
         convention = Get-DirectoryHashOrState -Path (Join-Path $Environment.CodexHome 'codex-iroha-beads\hooks')
         nudge = Get-FileHashOrState -Path (Join-Path $Environment.CodexHome 'codex-iroha-beads\beads-stop-nudge.ps1')
     }
@@ -209,6 +211,7 @@ try {
     Assert-Same (Get-DirectoryHashOrState -Path (Join-Path $repoRoot 'skills/ui-writing')) $afterFirstSetup.ui_writing_skill 'ui-writingスキルが配布原本と一致しません。'
     Assert-Same (Get-DirectoryHashOrState -Path (Join-Path $repoRoot 'skills/documentation')) $afterFirstSetup.documentation_skill 'documentationスキルが配布原本と一致しません。'
     Assert-Same (Get-DirectoryHashOrState -Path (Join-Path $repoRoot 'skills/decision-recording')) $afterFirstSetup.decision_recording_skill 'decision-recordingスキルが配布原本と一致しません。'
+    Assert-Same (Get-DirectoryHashOrState -Path (Join-Path $repoRoot 'skills/orchestrator')) $afterFirstSetup.orchestrator_skill 'orchestratorスキルが配布原本と一致しません。'
     Assert-Condition ($afterFirstSetup.nudge -ne 'missing') '記録漏れ通知スクリプトが配置されませんでした。'
     $globalAgentsPath = Join-Path $normalEnvironment.CodexHome 'AGENTS.md'
     $globalAgents = [System.IO.File]::ReadAllText($globalAgentsPath)
@@ -333,6 +336,7 @@ try {
     Assert-Same $afterFirstSetup.ui_writing_skill (Get-DirectoryHashOrState -Path (Join-Path $normalEnvironment.Home '.agents\skills\ui-writing')) '通常取り消しでui-writingスキルが変わりました。'
     Assert-Same $afterFirstSetup.documentation_skill (Get-DirectoryHashOrState -Path (Join-Path $normalEnvironment.Home '.agents\skills\documentation')) '通常取り消しでdocumentationスキルが変わりました。'
     Assert-Same $afterFirstSetup.decision_recording_skill (Get-DirectoryHashOrState -Path (Join-Path $normalEnvironment.Home '.agents\skills\decision-recording')) '通常取り消しでdecision-recordingスキルが変わりました。'
+    Assert-Same $afterFirstSetup.orchestrator_skill (Get-DirectoryHashOrState -Path (Join-Path $normalEnvironment.Home '.agents\skills\orchestrator')) '通常取り消しでorchestratorスキルが変わりました。'
     Assert-Same 'missing' (Get-DirectoryHashOrState -Path (Join-Path $normalEnvironment.Home '.agents\skills\technical-blog-writing')) '通常取り消し後も技術ブログ執筆スキルが残っています。'
     Assert-Same 'missing' (Get-DirectoryHashOrState -Path (Join-Path $normalEnvironment.Home '.agents\skills\software-test')) '通常取り消し後もsoftware-testスキルが残っています。'
 
@@ -358,6 +362,7 @@ try {
     Assert-Same 'missing' $restoreAfter.ui_writing_skill 'ui-writingスキルが取り消されませんでした。'
     Assert-Same 'missing' $restoreAfter.documentation_skill 'documentationスキルが取り消されませんでした。'
     Assert-Same 'missing' $restoreAfter.decision_recording_skill 'decision-recordingスキルが取り消されませんでした。'
+    Assert-Same 'missing' $restoreAfter.orchestrator_skill 'orchestratorスキルが取り消されませんでした。'
 
     Invoke-Setup -Environment $restoreEnvironment
     $reinstalledAgents = [System.IO.File]::ReadAllText((Join-Path $restoreEnvironment.CodexHome 'AGENTS.md'))
