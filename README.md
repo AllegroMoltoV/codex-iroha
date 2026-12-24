@@ -16,8 +16,8 @@ Codex は共通の指示を `$CODEX_HOME/AGENTS.md`、再利用可能な手順�
 2. `codex`、`bd`、`jq`、Python 3.8 以降が使えることを確認する
 3. `$CODEX_HOME` に非空の `AGENTS.override.md` がないことを確認する
 4. clone したディレクトリで、OS に合うセットアップを実行する
-5. Codex で `/hooks` を開き、追加されたフックを確認して信頼する
-6. Codex を再起動する
+5. フックの登録内容の変更と信頼状態を出力で確認する。要確認または取得不能の場合は Codex の `/hooks` で内容を確認し、実行を許可するフックだけを信頼する
+6. ルールや設定を変更した場合は新しい Codex セッションで反映を確認する
 
 ```powershell
 git clone https://github.com/AllegroMoltoV/codex-iroha.git
@@ -25,7 +25,7 @@ cd codex-iroha
 pwsh -NoProfile -File scripts/setup-beads.ps1
 ```
 
-macOS では PowerShell を追加せず、POSIX シェル版を使います。6 つのスキルはリポジトリへのシンボリックリンクで配置します。共通ルールは、PC 固有ルールがなければリンク、あれば結合した通常ファイルとして配置します。
+macOS では PowerShell を追加せず、POSIX シェル版を使います。スキルはリポジトリへのシンボリックリンクで配置します。共通ルールは、PC 固有ルールがなければリンク、あれば結合した通常ファイルとして配置します。
 
 ```bash
 git clone https://github.com/AllegroMoltoV/codex-iroha.git
@@ -33,7 +33,7 @@ cd codex-iroha
 bash scripts/setup-beads.sh
 ```
 
-セットアップは、共通ルール、6 つのスキル、Auto-review、Beads の Codex 統合、規約フック、記録漏れ通知フックをグローバル領域へ導入します。既存の Codex 設定は先にバックアップします。`bd`、`jq`、Python は導入しません。見つからない場合は変更前に中止します。
+セットアップは、共通ルール、「内容物」に示すスキル、Auto-review、Beads の Codex 統合、規約フック、記録漏れ通知フックをグローバル領域へ導入します。既存の Codex 設定は先にバックアップします。`bd`、`jq`、Python は導入しません。見つからない場合は変更前に中止します。
 
 非空の `$CODEX_HOME/AGENTS.override.md` がある場合、Codex は同じ階層の `AGENTS.md` を読み込みません。セットアップは無効な導入を成功扱いにせず、設定変更前に停止します。override の内容を共通ルールへ統合する、または一時的に退避してから再実行してください。0 バイトの override は Codex が読み飛ばすため停止対象ではありません。
 
@@ -80,6 +80,7 @@ PC 固有ルールを解除する場合は、`AGENTS.local.md` を空にする�
 | `skills/ui-writing/` | 画面、ボタン、メニュー、通知、エラー、入力欄の文言や文案を作成・変更するときに使う |
 | `skills/documentation/` | README、仕様書、設計書、操作手順の作成・更新、docs の整理、実装と文書の不一致を扱う |
 | `skills/decision-recording/` | 製品の決定や暫定値を記録するとき、試行終了や期限到達時、未決事項のある作業の再開時に使う |
+| [`skills/orchestrator/`](skills/orchestrator/SKILL.md) | 許可されたサブエージェントへの委譲、並列作業、結果の検証と再開に使う |
 | `skills/project-planning/` | 計画の作成・保存、反証、手順の見直し、承認に使うスキル |
 | `skills/software-test/` | テストの対象、アクセス権限の境界、フィクスチャ、テストランナー移行の検証を定めるスキル |
 | `scripts/setup-beads.ps1` | 共通ルール、スキル、Beads 統合、通知フックの導入 |
@@ -95,6 +96,8 @@ PC 固有ルールを解除する場合は、`AGENTS.local.md` を空にする�
 GitHub Issue の文案作成には `$github-issues` を使えます。例えば「このログを根拠に調査用 Issue の文案を作成してください」と依頼します。既存の同名スキルを別途導入済みの場合は、上書きを防ぐためにセットアップを中止します。
 
 ## 規約フック
+
+セットアップでは `hooks.json` の登録内容を前後で比較し、[Codex App Server](https://developers.openai.com/codex/app-server/) の `hooks/list` で同ファイルの信頼状態を照会します。登録内容が同じでも信頼済みとは限りません。信頼済みの定義に再承認は不要です。セットアップは自動で信頼を付与しません。登録先のスクリプト本体の変更も更新時に確認してください。
 
 標準セットアップが `PreToolUse` の `Bash` と `PostToolUse` の `apply_patch` に検査を登録します。フックを信頼した新しい Codex セッションから有効です。[Codex のフック仕様](https://learn.chatgpt.com/docs/hooks)
 
@@ -143,7 +146,14 @@ PowerShell 版は、導入後に出力の `AGENTS.md` やスキルが直接変�
 
 このリポジトリも Beads で管理します。`.beads-optout` は置かず、計画、実行状態、ブロッカーを Beads に記録します。`.beads/` は進捗データを含むため、取り消し処理や一時ファイル削除の対象にしません。
 
-通常の取り消しでは共通ルールと Codex 設定を残します。共通ルールから使う `project-planning`、`japanese-technical-writing`、`github-issues` も残します。Beads 統合、規約・通知フック、残りの 3 つのスキルを削除するには、次を実行します。
+Windows の通常の取り消しでは共通ルールと Codex 設定を残し、Beads 統合と規約・通知フックを解除します。スキルの扱いを次に示します。
+
+| 操作 | 対象スキル |
+|---|---|
+| 通常の取り消しで削除 | `project-bootstrap`、`technical-blog-writing`、`software-test` |
+| 通常の取り消しで残し、`-Restore` で追加削除 | `project-planning`、`japanese-technical-writing`、`github-issues`、`project-terminology`、`ui-writing`、`documentation`、`decision-recording`、`orchestrator` |
+
+配布スキルの削除対象を管理記録と内容が一致するものに限ります。
 
 ```powershell
 pwsh -NoProfile -File scripts/teardown-beads.ps1
@@ -193,4 +203,5 @@ MIT License です。詳細は [LICENSE](LICENSE) を参照してください。
 
 | バージョン | 日付 | 内容 |
 |---|---|---|
+| v1.30.0 | 2026-12-24 | 依頼者への相談と委譲の規則を更新し、`orchestrator` とフックの状態表示を追加 |
 | v1.28.1 | 2026-12-22 | Codex 向けルールとスキルを公開。テスト用の仮名に架空の名前を使う規則を採用 |

@@ -303,7 +303,7 @@ Invoke-TestCase '更新再実行の失敗は開始直前の管理状態へ戻す
     }
 }
 
-foreach ($skillName in 'japanese-technical-writing', 'project-planning', 'github-issues', 'project-terminology', 'ui-writing', 'documentation', 'decision-recording') {
+foreach ($skillName in 'japanese-technical-writing', 'project-planning', 'github-issues', 'project-terminology', 'ui-writing', 'documentation', 'decision-recording', 'orchestrator') {
     Invoke-TestCase "$skillName の管理記録がない旧版から更新し、利用者の変更を保護する" {
         Import-BeadsSetupModule
         $root = New-TestDirectory
