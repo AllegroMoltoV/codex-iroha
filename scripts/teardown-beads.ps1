@@ -139,9 +139,15 @@ if ($Restore) {
         @{ Path = $paths.JapaneseTechnicalWritingPath; Key = 'japanese_technical_writing_digest' }
         @{ Path = $paths.ProjectPlanningPath; Key = 'project_planning_digest' }
         @{ Path = $paths.GitHubIssuesPath; Key = 'github_issues_digest' }
+        @{ Path = (Join-Path $paths.HomePath '.agents/skills/project-terminology'); Key = 'project_terminology_digest' }
+        @{ Path = (Join-Path $paths.HomePath '.agents/skills/ui-writing'); Key = 'ui_writing_digest' }
+        @{ Path = (Join-Path $paths.HomePath '.agents/skills/documentation'); Key = 'documentation_digest' }
+        @{ Path = (Join-Path $paths.HomePath '.agents/skills/decision-recording'); Key = 'decision_recording_digest' }
     )) {
         $digest = $state.PSObject.Properties[$skill.Key]
         if (-not $digest -or -not [System.IO.Directory]::Exists($skill.Path)) { continue }
+        if (((Get-Item -LiteralPath $skill.Path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+            (Get-ChildItem -LiteralPath $skill.Path -Recurse -Force -Attributes ReparsePoint -ErrorAction Stop)) { continue }
         if ((Get-TreeDigest -Path $skill.Path) -eq $digest.Value) {
             Remove-Item -LiteralPath $skill.Path -Recurse -Force
         }

@@ -5,6 +5,8 @@ description: Write or revise Japanese technical documentation, including technic
 
 # 日本語技術文書
 
+製品用語の初出では既存の用語集の定義にリンクし、本文に独自の定義を作らない。
+
 日本語の技術文書を新規作成または改稿するときに、この規則を適用する。チャット、UI、チケット文案などは、利用者が明示した場合を除いて対象にしない。
 
 ## 文書の目的を確認する

@@ -5,6 +5,8 @@ description: Plan, draft, revise, and proofread technical blog posts. Use for a 
 
 # 技術ブログ執筆
 
+製品の機能を扱う場合は既存の用語集で読者向けの呼称を確認する。原文の引用は置換しない。
+
 技術ブログの執筆戦略、初稿、改稿、校正に適用する。日本語の記事では `japanese-technical-writing` スキルも併用し、日本語記法はそちらに従う。
 
 ## 執筆戦略

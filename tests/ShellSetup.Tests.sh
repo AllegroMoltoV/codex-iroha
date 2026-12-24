@@ -40,7 +40,7 @@ EOF
 chmod +x "${STUB_BIN}/codex" "${STUB_BIN}/bd"
 export PATH="${STUB_BIN}:${PATH}"
 
-for name in project-planning github-issues; do
+for name in project-planning github-issues project-terminology ui-writing documentation decision-recording; do
   skill="${HOME}/.agents/skills/${name}"
   for target in "${TEST_ROOT}/bin" "${TEST_ROOT}/missing"; do
     ln -s "${target}" "${skill}"
@@ -55,7 +55,7 @@ for name in project-planning github-issues; do
 done
 
 bash "${REPO_ROOT}/scripts/setup-beads.sh" >/dev/null
-for name in project-planning github-issues; do
+for name in project-planning github-issues project-terminology ui-writing documentation decision-recording; do
   skill="${HOME}/.agents/skills/${name}"
   [ -L "${skill}" ]
   diff -r "${REPO_ROOT}/skills/${name}" "${skill}"
