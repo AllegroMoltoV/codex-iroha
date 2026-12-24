@@ -303,7 +303,7 @@ Invoke-TestCase '更新再実行の失敗は開始直前の管理状態へ戻す
     }
 }
 
-foreach ($skillName in 'project-planning', 'github-issues') {
+foreach ($skillName in 'japanese-technical-writing', 'project-planning', 'github-issues', 'project-terminology', 'ui-writing', 'documentation', 'decision-recording') {
     Invoke-TestCase "$skillName の管理記録がない旧版から更新し、利用者の変更を保護する" {
         Import-BeadsSetupModule
         $root = New-TestDirectory
@@ -584,7 +584,6 @@ Invoke-TestCase 'グローバルセットアップは共通ルールを管理対
     $setup = [System.IO.File]::ReadAllText($setupPath)
     Assert-True ($setup.Contains('rules\AGENTS.md')) 'グローバルルールの配布元がありません。'
     Assert-True ($setup.Contains('global_agents_digest')) 'グローバルAGENTS.mdの管理ハッシュがありません。'
-    Assert-True ($setup.Contains('japanese_technical_writing_digest')) '日本語技術文書スキルの管理ハッシュがありません。'
 }
 
 Invoke-TestCase '標準セットアップはPC固有ルールを共通ルールの後ろへ追加する' {

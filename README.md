@@ -76,6 +76,10 @@ PC 固有ルールを解除する場合は、`AGENTS.local.md` を空にする�
 | `skills/japanese-technical-writing/` | README、設計書、報告書などの日本語技術文書を作成、改稿するスキル |
 | `skills/technical-blog-writing/` | 技術ブログの執筆戦略、初稿、改稿、校正に使うスキル |
 | [`skills/github-issues/`](skills/github-issues/SKILL.md) | GitHub 公式版を改変した独立スキル。Issue の調査・起票・更新・完了判定、ラベルと課題間の関係を扱う。公式版の別途導入は不要 |
+| `skills/project-terminology/` | 製品の概念を命名・改名するとき、同義語を整理するとき、既存の用語を文書や画面に使うときに参照する |
+| `skills/ui-writing/` | 画面、ボタン、メニュー、通知、エラー、入力欄の文言や文案を作成・変更するときに使う |
+| `skills/documentation/` | README、仕様書、設計書、操作手順の作成・更新、docs の整理、実装と文書の不一致を扱う |
+| `skills/decision-recording/` | 製品の決定や暫定値を記録するとき、試行終了や期限到達時、未決事項のある作業の再開時に使う |
 | `skills/project-planning/` | 計画の作成・保存、反証、手順の見直し、承認に使うスキル |
 | `skills/software-test/` | テストの対象、アクセス権限の境界、フィクスチャ、テストランナー移行の検証を定めるスキル |
 | `scripts/setup-beads.ps1` | 共通ルール、スキル、Beads 統合、通知フックの導入 |

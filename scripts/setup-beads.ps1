@@ -204,33 +204,22 @@ if ([System.IO.File]::Exists($globalOverridePath) -and (Get-Item -LiteralPath $g
     throw "非空のAGENTS.override.mdがあるため変更しません。このファイルが同階層のAGENTS.mdを隠します。内容を統合するか退避してください: $globalOverridePath"
 }
 $sourceRulesPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'rules\AGENTS.md'
-$sourceSkillPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'skills\project-bootstrap'
-$sourceWritingSkillPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'skills\japanese-technical-writing'
-$sourceBlogSkillPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'skills\technical-blog-writing'
-$sourceTestSkillPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'skills\software-test'
-$sourcePlanningSkillPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'skills\project-planning'
-$sourceIssuesSkillPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'skills\github-issues'
+$managedSkills = foreach ($name in @(
+    'project-bootstrap', 'japanese-technical-writing', 'technical-blog-writing',
+    'software-test', 'project-planning', 'github-issues',
+    'project-terminology', 'ui-writing', 'documentation', 'decision-recording'
+)) {
+    [pscustomobject]@{
+        Name = $name
+        Source = Join-Path (Split-Path -Parent $PSScriptRoot) "skills\$name"
+        Path = Join-Path $paths.HomePath ".agents\skills\$name"
+        Key = $name.Replace('-', '_') + '_digest'
+        ExpectedDigest = $null
+    }
+}
 $sourceNudgePath = Join-Path $PSScriptRoot 'beads-stop-nudge.ps1'
 if (-not [System.IO.File]::Exists($sourceRulesPath)) {
     throw "グローバルルールがありません: $sourceRulesPath"
-}
-if (-not [System.IO.Directory]::Exists($sourceSkillPath)) {
-    throw "project-bootstrapスキルがありません: $sourceSkillPath"
-}
-if (-not [System.IO.Directory]::Exists($sourceWritingSkillPath)) {
-    throw "japanese-technical-writingスキルがありません: $sourceWritingSkillPath"
-}
-if (-not [System.IO.Directory]::Exists($sourceBlogSkillPath)) {
-    throw "technical-blog-writingスキルがありません: $sourceBlogSkillPath"
-}
-if (-not [System.IO.Directory]::Exists($sourceTestSkillPath)) {
-    throw "software-testスキルがありません: $sourceTestSkillPath"
-}
-if (-not [System.IO.File]::Exists((Join-Path $sourcePlanningSkillPath 'SKILL.md'))) {
-    throw "project-planningスキルがありません: $sourcePlanningSkillPath"
-}
-if (-not [System.IO.File]::Exists((Join-Path $sourceIssuesSkillPath 'SKILL.md'))) {
-    throw "github-issuesスキルがありません: $sourceIssuesSkillPath"
 }
 if (-not [System.IO.File]::Exists($sourceNudgePath)) {
     throw "記録漏れ通知スクリプトがありません: $sourceNudgePath"
@@ -278,71 +267,21 @@ if ($expectedGlobalAgentsKnown) {
     }
 }
 
-$expectedSkillDigest = if (
-    $null -ne $previousState -and
-    $null -ne $previousState.PSObject.Properties['project_bootstrap_digest']
-) { [string]$previousState.project_bootstrap_digest } else { $null }
-if ([System.IO.Directory]::Exists($paths.ProjectBootstrapPath)) {
-    $existingSkillDigest = Get-TreeDigest -Path $paths.ProjectBootstrapPath
-    if ([string]::IsNullOrWhiteSpace($expectedSkillDigest) -or $existingSkillDigest -ne $expectedSkillDigest) {
-        throw "既存のproject-bootstrapスキルは管理対象と確認できないため変更しません: $($paths.ProjectBootstrapPath)"
+foreach ($skill in $managedSkills) {
+    if (-not [System.IO.File]::Exists((Join-Path $skill.Source 'SKILL.md'))) {
+        throw "スキルの原本がありません: $($skill.Source)"
     }
-}
-
-$expectedWritingSkillDigest = if (
-    $null -ne $previousState -and
-    $null -ne $previousState.PSObject.Properties['japanese_technical_writing_digest']
-) { [string]$previousState.japanese_technical_writing_digest } else { $null }
-if ([System.IO.Directory]::Exists($paths.JapaneseTechnicalWritingPath)) {
-    $existingWritingSkillDigest = Get-TreeDigest -Path $paths.JapaneseTechnicalWritingPath
-    if ([string]::IsNullOrWhiteSpace($expectedWritingSkillDigest) -or $existingWritingSkillDigest -ne $expectedWritingSkillDigest) {
-        throw "既存のjapanese-technical-writingスキルは管理対象と確認できないため変更しません: $($paths.JapaneseTechnicalWritingPath)"
+    try { $item = Get-Item -LiteralPath $skill.Path -Force -ErrorAction Stop }
+    catch [System.Management.Automation.ItemNotFoundException] { continue }
+    if (-not $item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+        (Get-ChildItem -LiteralPath $skill.Path -Recurse -Force -Attributes ReparsePoint -ErrorAction Stop)) {
+        throw "既存のファイルまたはリンクを保持します: $($skill.Path)"
     }
-}
-
-$expectedBlogSkillDigest = if (
-    $null -ne $previousState -and
-    $null -ne $previousState.PSObject.Properties['technical_blog_writing_digest']
-) { [string]$previousState.technical_blog_writing_digest } else { $null }
-if ([System.IO.Directory]::Exists($paths.TechnicalBlogWritingPath)) {
-    $existingBlogSkillDigest = Get-TreeDigest -Path $paths.TechnicalBlogWritingPath
-    if ([string]::IsNullOrWhiteSpace($expectedBlogSkillDigest) -or $existingBlogSkillDigest -ne $expectedBlogSkillDigest) {
-        throw "既存のtechnical-blog-writingスキルは管理対象と確認できないため変更しません: $($paths.TechnicalBlogWritingPath)"
+    if ($previousState -and $previousState.PSObject.Properties[$skill.Key]) {
+        $skill.ExpectedDigest = [string]$previousState.($skill.Key)
     }
-}
-
-$expectedTestSkillDigest = if (
-    $null -ne $previousState -and
-    $null -ne $previousState.PSObject.Properties['software_test_digest']
-) { [string]$previousState.software_test_digest } else { $null }
-if ([System.IO.Directory]::Exists($paths.SoftwareTestPath)) {
-    $existingTestSkillDigest = Get-TreeDigest -Path $paths.SoftwareTestPath
-    if ([string]::IsNullOrWhiteSpace($expectedTestSkillDigest) -or $existingTestSkillDigest -ne $expectedTestSkillDigest) {
-        throw "既存のsoftware-testスキルは管理対象と確認できないため変更しません: $($paths.SoftwareTestPath)"
-    }
-}
-$expectedPlanningSkillDigest = if (
-    $null -ne $previousState -and
-    $null -ne $previousState.PSObject.Properties['project_planning_digest']
-) { [string]$previousState.project_planning_digest } else { $null }
-if ([System.IO.Directory]::Exists($paths.ProjectPlanningPath)) {
-    $existingPlanningSkillDigest = Get-TreeDigest -Path $paths.ProjectPlanningPath
-    if ([string]::IsNullOrWhiteSpace($expectedPlanningSkillDigest) -or $existingPlanningSkillDigest -ne $expectedPlanningSkillDigest) {
-        throw "既存のproject-planningスキルは管理対象と確認できないため変更しません: $($paths.ProjectPlanningPath)"
-    }
-}
-$issuesItem = Get-Item -LiteralPath $paths.GitHubIssuesPath -Force -ErrorAction SilentlyContinue
-if ($issuesItem -and (-not $issuesItem.PSIsContainer -or $issuesItem.LinkType)) {
-    throw "既存のgithub-issuesファイルまたはリンクを保持します: $($paths.GitHubIssuesPath)"
-}
-$expectedIssuesSkillDigest = if (
-    $null -ne $previousState -and
-    $null -ne $previousState.PSObject.Properties['github_issues_digest']
-) { [string]$previousState.github_issues_digest } else { $null }
-if ([System.IO.Directory]::Exists($paths.GitHubIssuesPath)) {
-    $existingIssuesSkillDigest = Get-TreeDigest -Path $paths.GitHubIssuesPath
-    if ([string]::IsNullOrWhiteSpace($expectedIssuesSkillDigest) -or $existingIssuesSkillDigest -ne $expectedIssuesSkillDigest) {
-        throw "既存のgithub-issuesスキルは管理対象と確認できないため変更しません: $($paths.GitHubIssuesPath)"
+    if (-not $skill.ExpectedDigest -or (Get-TreeDigest -Path $skill.Path) -ne $skill.ExpectedDigest) {
+        throw "管理対象と確認できないスキルを保持します: $($skill.Path)"
     }
 }
 
@@ -360,12 +299,9 @@ $rollbackManifest = New-BeadsBackup -CodexHome $paths.CodexHome -BackupRoot (Joi
 $treeSnapshots = @(
     New-TreeSnapshot -Path $paths.RuntimeRoot -SnapshotRoot $rollbackRoot -Name 'runtime'
     New-TreeSnapshot -Path $paths.BeadsSkillPath -SnapshotRoot $rollbackRoot -Name 'beads-skill'
-    New-TreeSnapshot -Path $paths.ProjectBootstrapPath -SnapshotRoot $rollbackRoot -Name 'project-bootstrap'
-    New-TreeSnapshot -Path $paths.JapaneseTechnicalWritingPath -SnapshotRoot $rollbackRoot -Name 'japanese-technical-writing'
-    New-TreeSnapshot -Path $paths.TechnicalBlogWritingPath -SnapshotRoot $rollbackRoot -Name 'technical-blog-writing'
-    New-TreeSnapshot -Path $paths.SoftwareTestPath -SnapshotRoot $rollbackRoot -Name 'software-test'
-    New-TreeSnapshot -Path $paths.ProjectPlanningPath -SnapshotRoot $rollbackRoot -Name 'project-planning'
-    New-TreeSnapshot -Path $paths.GitHubIssuesPath -SnapshotRoot $rollbackRoot -Name 'github-issues'
+    foreach ($skill in $managedSkills) {
+        New-TreeSnapshot -Path $skill.Path -SnapshotRoot $rollbackRoot -Name $skill.Name
+    }
 )
 $wasInstalled = (
     $null -ne $previousState -and
@@ -410,12 +346,10 @@ try {
     & $PythonCommand (Join-Path $PSScriptRoot 'manage-hooks.py') $paths.HooksPath $conventionPath
     if ($LASTEXITCODE -ne 0) { throw '規約フックの登録に失敗しました。' }
 
-    $skillDigest = Copy-OwnedTree -Source $sourceSkillPath -Destination $paths.ProjectBootstrapPath -ExpectedDigest $expectedSkillDigest
-    $writingSkillDigest = Copy-OwnedTree -Source $sourceWritingSkillPath -Destination $paths.JapaneseTechnicalWritingPath -ExpectedDigest $expectedWritingSkillDigest
-    $blogSkillDigest = Copy-OwnedTree -Source $sourceBlogSkillPath -Destination $paths.TechnicalBlogWritingPath -ExpectedDigest $expectedBlogSkillDigest
-    $testSkillDigest = Copy-OwnedTree -Source $sourceTestSkillPath -Destination $paths.SoftwareTestPath -ExpectedDigest $expectedTestSkillDigest
-    $planningSkillDigest = Copy-OwnedTree -Source $sourcePlanningSkillPath -Destination $paths.ProjectPlanningPath -ExpectedDigest $expectedPlanningSkillDigest
-    $issuesSkillDigest = Copy-OwnedTree -Source $sourceIssuesSkillPath -Destination $paths.GitHubIssuesPath -ExpectedDigest $expectedIssuesSkillDigest
+    $digests = @{}
+    foreach ($skill in $managedSkills) {
+        $digests[$skill.Key] = Copy-OwnedTree -Source $skill.Source -Destination $skill.Path -ExpectedDigest $skill.ExpectedDigest
+    }
     $state = [pscustomobject]@{
         version = 4
         installed = $true
@@ -427,14 +361,9 @@ try {
         global_agents_digest = Get-FileDigest -Path $globalAgentsPath
         convention_digest = $conventionDigest
         nudge_digest = Get-FileDigest -Path $paths.NudgeScriptPath
-        project_bootstrap_digest = $skillDigest
-        japanese_technical_writing_digest = $writingSkillDigest
-        technical_blog_writing_digest = $blogSkillDigest
-        software_test_digest = $testSkillDigest
-        project_planning_digest = $planningSkillDigest
-        github_issues_digest = $issuesSkillDigest
         dependency_versions = $versions
     }
+    $state | Add-Member -NotePropertyMembers $digests
     Write-Utf8JsonFile -Path $paths.StatePath -InputObject $state
 }
 catch {
@@ -477,7 +406,7 @@ if ([System.IO.Directory]::Exists($rollbackRoot)) {
     Remove-Item -LiteralPath $rollbackRoot -Recurse -Force
 }
 
-Write-Host '共通ルール、6つのスキル、Auto-review、BeadsのCodex統合を設定しました。'
+Write-Host '共通ルール、標準スキル、Auto-review、BeadsのCodex統合を設定しました。'
 Write-Host "bd: $($versions.bd)"
 Write-Host "jq: $($versions.jq)"
 Write-Host "codex: $($versions.codex)"

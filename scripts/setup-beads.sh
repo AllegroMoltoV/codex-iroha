@@ -36,14 +36,14 @@ if [ -e "${AGENTS_DST}" ] && [ ! -L "${AGENTS_DST}" ] && ! cmp -s "${REPO_ROOT}/
     exit 1
   fi
 fi
-skills=(project-bootstrap japanese-technical-writing technical-blog-writing software-test project-planning github-issues)
+skills=(project-bootstrap japanese-technical-writing technical-blog-writing software-test project-planning github-issues project-terminology ui-writing documentation decision-recording)
 for skill_name in "${skills[@]}"; do
   if [ ! -f "${REPO_ROOT}/skills/${skill_name}/SKILL.md" ]; then
     echo "[fail] スキルの原本がありません: ${skill_name}" >&2
     exit 1
   fi
   skill_dst="${SKILLS_DIR}/${skill_name}"
-  if [[ "${skill_name}" = project-planning || "${skill_name}" = github-issues ]] && [ -L "${skill_dst}" ] && [ "$(readlink "${skill_dst}")" != "${REPO_ROOT}/skills/${skill_name}" ]; then
+  if [ -L "${skill_dst}" ] && [ "$(readlink "${skill_dst}")" != "${REPO_ROOT}/skills/${skill_name}" ]; then
     echo "[fail] 別の配布元を指すリンクを保持します: ${skill_dst}" >&2
     exit 1
   fi
