@@ -1,7 +1,7 @@
 interface:
   display_name: "プロジェクト初期セットアップ"
   short_description: "Git と Beads を含むプロジェクト作業環境を初期設定"
-  default_prompt: "Use $project-bootstrap to initialize this project from its copied .prompts/INIT.md."
+  default_prompt: "Use $project-bootstrap with the target INIT or, if absent, the designated template and my request."
 
 policy:
   allow_implicit_invocation: false

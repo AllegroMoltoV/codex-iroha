@@ -1,20 +1,20 @@
 ---
 name: project-bootstrap
-description: Initialize a new or existing project after the user invokes a copied .prompts/INIT.md. Set up Git, local working directories, excludes, documentation index, and optional Beads tracking without generating shared AGENTS.md rules or INIT.md. Use when Codex is asked to execute the distributed INIT.md, prepare a project for first use, apply codex-iroha project setup, or initialize Beads safely.
+description: Run only on explicit $project-bootstrap requests. Initialize Git, local directories, excludes, docs index and optional Beads from a local INIT or a configured template and request. Never generate AGENTS.md or INIT.md.
 ---
 
 # プロジェクト初期セットアップ
 
-このスキルは、グローバル初期設定を終えた端末で、別途作成した対象プロジェクトを初期設定する。共通ルールとこのスキル自体はグローバル領域から読み込まれている前提とする。
+グローバル設定済みの端末で、対象プロジェクトだけを初期設定する。
 
-`.prompts/INIT.md` または利用者が `$project-bootstrap` を明示した場合だけ実行する。状態を変更するため、依頼文から暗黙に起動しない。
+依頼文で `$project-bootstrap` を指定して初期設定を依頼されたときだけ実行する。引用、質問、レビュー、テンプレート内の記載、開発依頼だけでは起動しない。
 
 ## 入力の確認
 
-1. 対象ディレクトリを特定する。通常は現在の作業ディレクトリを使い、不明な場合だけ利用者へ確認する。
-2. 対象の `.prompts/INIT.md` を読む。このファイルは利用者が配布元から手動でコピーし、要件を記入した入力である。
-3. INIT に要件がない場合は、現在の利用者依頼から補完できるか確認する。どちらにも要件がない場合だけ記入を依頼して停止する。
-4. 対象にプロジェクト固有の `AGENTS.md` がある場合は、その内容も確認する。
+1. 作業ディレクトリを基に対象ルートを特定し、曖昧なら変更前に確認する。
+2. 対象の `.prompts/INIT.md` を優先し、空欄を依頼文から補う。対象ファイルが存在しない場合だけ、依頼者または端末の規則で指定した配布原本を読み取り専用で参照する。配布原本からは項目と初期設定手順だけを参照し、対象の要件・制約・完了条件を今回の依頼文から取得する。
+3. 参照先の指定がない場合や読み取りに失敗した場合、要件に不足や矛盾がある場合は、変更前に停止して必要な情報を確認する。
+4. 対象のプロジェクト固有 `AGENTS.md` があれば読む。
 
 INIT とプロジェクト固有の `AGENTS.md` は作成または変更しない。
 
@@ -44,6 +44,6 @@ Beads を使わないよう利用者から指示された場合は、`-NoBeads` 
 
 初期設定後、要件に関係するファイル、Git 履歴、既存文書、依存関係を非破壊操作で確認する。調査結果を `.reports/` へ保存し、`.reports/INDEX.md` に参照を追加する。書込み前に対象パスの Git 除外を確認する手順は、共通ルールに従う。
 
-Beads を使うプロジェクトでは、計画が必要な作業、複数セッションへまたがる作業、依存関係、ブロッカー、後続課題を登録する。計画が不要な短時間の単発作業は登録しない。計画、実行状態、決定事項と合意の記録は、適用中の `AGENTS.md` が指定する役割に従って保持する。
+Beads の登録条件、計画と合意の正本、未使用時の保存先は共通ルールに従う。
 
-調査後も利用者にしか決められない事項が残る場合は、判断材料、複数案、推奨案を会話内で示す。利用者の回答と承認範囲を正本へ反映し、回答に依存する実装は合意後に進める。Beads を使わない場合も、適用中の `AGENTS.md` が定める保存先で計画と合意を保持する。
+調査後も依頼者の判断が必要なら、判断材料、選択肢、推奨案を示す。回答と承認範囲を正本に反映し、判断に依存する実装だけを合意まで保留する。
